@@ -212,8 +212,17 @@ function renderGrid(){
   document.querySelectorAll(".btn[data-id]").forEach(b=>b.onclick=()=>abrir(b.dataset.id));
 }
 
-function abrir(id){
+function jaReservado(i){
+  $("#modal").className="modal";
+  $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>Ops, este já tem presenteador!</h2>
+    <p>Alguém acabou de reservar <b>${esc(i.nome)}</b>. Que tal escolher outro item da lista?</p>
+    <button class="btn" id="fim" style="width:100%">Ver outros itens</button>`;
+  $("#ov").classList.add("open"); $("#fim").onclick=fechar;
+}
+async function abrir(id){
   const i=ITENS.find(x=>x.id===id);
+  await carregar();
+  if(reservas[id] && !meus().includes(id)){ jaReservado(i); return; }
   const conhecido=store.getItem("meu_nome")||"";
   $("#modal").className="modal";
   $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>${esc(i.nome)}</h2>
@@ -230,7 +239,7 @@ function abrir(id){
     $("#ok").disabled=true;$("#ok").textContent="Salvando…";
     try{
       const r=await db.reservar(i.id,nome);
-      if(r==="conflito"){$("#err").textContent="Alguém acabou de escolher este item.";await carregar();setTimeout(fechar,1600);return}
+      if(r==="conflito"){await carregar();jaReservado(i);return}
       store.setItem("meu_nome",nome); store.setItem("meus_itens",JSON.stringify([...new Set([...meus(),i.id])])); reservas[i.id]=true; renderGrid();
       $("#modal").className="modal thanks";
       $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>Obrigado, ${esc(nome.split(" ")[0])}!</h2>
@@ -270,7 +279,7 @@ $("#w-form").onsubmit=e=>{
 $("#titulo").textContent=CONFIG.TITULO; $("#sub").textContent=CONFIG.SUBTITULO;
 if(!ONLINE)$("#demo").hidden=false;
 renderChips();renderGrid();carregar();atualizaOla();boasVindas();
-setInterval(carregar,20000);
+setInterval(carregar,10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
 </script>
 </body>
