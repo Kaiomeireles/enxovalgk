@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel · Enxoval</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171717'/%3E%3Cpath d='M14 31 32 16l18 15v19a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z' fill='%23fff'/%3E%3Crect x='27' y='36' width='10' height='16' rx='2' fill='%23171717'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--soft:#f5f5f4;--line:#ebebe9;--ink:#171717;--muted:#737373;--ok:#15803d;--ok-bg:#ecf8f0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:auto;padding:48px 20px 80px}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+h1{font-size:clamp(34px,7vw,54px);font-weight:800;letter-spacing:-.04em;margin:14px 0 8px;line-height:1.05}
+.sub{color:var(--muted);margin-bottom:26px}
+.box{background:var(--soft);border-radius:22px;padding:20px}
+.box input{width:100%;border:2px solid transparent;background:#fff;border-radius:14px;padding:14px;font:600 16px 'Plus Jakarta Sans';outline:none;margin-bottom:10px}
+.box input:focus{border-color:var(--ink)}
+.btn{border:0;border-radius:14px;padding:13px 18px;font:700 14px 'Plus Jakarta Sans';cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:hover{opacity:.85}
+.err{color:#b91c1c;font-size:14px;font-weight:500;margin-top:10px;min-height:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 22px}
+.stat{background:var(--soft);border-radius:18px;padding:16px}
+.stat b{display:block;font-size:30px;letter-spacing:-.03em}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:18px;margin:26px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.who{font-weight:700;color:var(--ok)}
+.cat{color:var(--muted);font-size:12px}
+.faltam{display:flex;flex-wrap:wrap;gap:6px}
+.faltam span{background:var(--soft);padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500}
+[hidden]{display:none!important}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:24px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">Só pra vocês 🔒</span>
+  <h1>Quem deu o quê</h1>
+  <p class="sub">Os convidados só veem "já reservado". Aqui você vê os nomes.</p>
+
+  <form class="box" id="login">
+    <input id="code" type="password" placeholder="Código de acesso" autocomplete="current-password">
+    <button class="btn" type="submit">Entrar</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <section id="painel" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s-res">0</b><span>reservados</span></div>
+      <div class="stat"><b id="s-fal">0</b><span>faltam</span></div>
+      <div class="stat"><b id="s-tot">0</b><span>na lista</span></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="atualizar">Atualizar</button>
+      <button class="btn ghost" id="csv">Baixar planilha (CSV)</button>
+      <button class="btn ghost" id="sair">Sair</button>
+    </div>
+    <table>
+      <thead><tr><th>Presente</th><th>Quem deu</th><th>Quando</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <h2>Ainda disponíveis</h2>
+    <div class="faltam" id="faltam"></div>
+  </section>
+</div>
+
+<script src="items.js"></script>
+<script>
+// mesmo projeto Supabase do index.html (chave pública, pode ficar aqui)
+const URL_ = "https://jrhemkeqspspnausdgko.supabase.co";
+const KEY = "sb_publishable_-gvdS3SdsVcSRmmXyXg3GQ_JWxLrdkw";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nomeDe = id => (ITENS.find(i=>i.id===id)||{nome:id, cat:""});
+let rows = [];
+
+async function buscar(code){
+  const r = await fetch(URL_+"/rest/v1/rpc/admin_lista",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});
+  if(!r.ok) throw new Error(r.status===400?"Código inválido":"Erro ao carregar");
+  return r.json();
+}
+function render(){
+  const ids = new Set(rows.map(r=>r.item_id));
+  $("#s-res").textContent = rows.length;
+  $("#s-tot").textContent = ITENS.length;
+  $("#s-fal").textContent = ITENS.filter(i=>!ids.has(i.id)).length;
+  $("#linhas").innerHTML = rows.length ? rows.map(r=>{
+    const it = nomeDe(r.item_id);
+    const d = new Date(r.created_at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    return `<tr><td>${esc(it.nome)}<div class="cat">${esc(it.cat)}</div></td><td class="who">${esc(r.nome)}</td><td>${d}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" style="color:var(--muted)">Ninguém reservou ainda.</td></tr>`;
+  $("#faltam").innerHTML = ITENS.filter(i=>!ids.has(i.id)).map(i=>`<span>${esc(i.nome)}</span>`).join("");
+}
+async function entrar(code, silencioso){
+  try{
+    rows = await buscar(code);
+    sessionStorage.setItem("adm", code);
+    $("#login").hidden = true; $("#painel").hidden = false; render();
+  }catch(e){
+    sessionStorage.removeItem("adm");
+    if(!silencioso) $("#err").textContent = e.message;
+  }
+}
+$("#login").onsubmit = e => { e.preventDefault(); $("#err").textContent=""; entrar($("#code").value.trim()); };
+$("#atualizar").onclick = () => entrar(sessionStorage.getItem("adm"), true);
+$("#sair").onclick = () => { sessionStorage.removeItem("adm"); location.reload(); };
+$("#csv").onclick = () => {
+  const lin = [["presente","categoria","quem_deu","quando"], ...rows.map(r=>[nomeDe(r.item_id).nome, nomeDe(r.item_id).cat, r.nome, r.created_at])];
+  const csv = lin.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download = "enxoval-quem-deu-o-que.csv"; a.click();
+};
+if(sessionStorage.getItem("adm")) entrar(sessionStorage.getItem("adm"), true);
+</script>
+</body>
+</html>
