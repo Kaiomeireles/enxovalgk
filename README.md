@@ -23,9 +23,11 @@ Escolheu um item? Deixa o nome, e ele some da lista pra ninguém repetir.
 | | |
 |---|---|
 | 🎁 **Lista com fotos reais** | Cada item tem a foto do produto e links para comprar (Magalu, Mercado Livre, Shopee, Amazon). |
-| 🔒 **Reserva por nome** | O convidado clica em *Vou dar este presente*, escreve o nome e pronto. |
-| 🚫 **Sem repetição** | O item reservado fica cinza e mostra *Presente de Fulano*. O banco recusa dois nomes no mesmo item, mesmo se duas pessoas clicarem juntas. |
+| 👋 **Boas-vindas** | Na primeira visita aparece uma historinha e a pessoa diz o nome antes de ver a lista. |
+| 🔒 **Reserva em um clique** | Com o nome já informado, é só clicar em *Vou dar este presente*. |
+| 🚫 **Sem repetição** | O item reservado fica cinza e mostra só *Já reservado*. O convidado nunca vê o nome de quem deu. O banco recusa dois nomes no mesmo item, mesmo se duas pessoas clicarem juntas. |
 | 🔄 **Atualiza sozinho** | A lista se atualiza a cada 20 segundos e quando a pessoa volta pra aba. |
+| 🗝️ **Painel do casal** | `admin.html` mostra quem deu o quê, quando, o que ainda falta, e baixa tudo em planilha. |
 | 📱 **Funciona no celular** | Layout feito pensando em quem vai abrir pelo WhatsApp. |
 | 💸 **Custo zero** | Site estático + Supabase no plano grátis. |
 
@@ -37,7 +39,13 @@ Escolheu um item? Deixa o nome, e ele some da lista pra ninguém repetir.
 <td width="38%"><img src="docs/mobile.jpg" alt="Tela principal no celular"></td>
 </tr>
 <tr>
+<td colspan="2"><img src="docs/welcome.jpg" alt="Tela de boas-vindas com a história e o nome"></td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/modal.jpg" alt="Janela para reservar o presente"></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/admin.jpg" alt="Painel do casal: quem deu o quê (nomes de exemplo)"></td>
 </tr>
 </table>
 
@@ -45,24 +53,33 @@ Escolheu um item? Deixa o nome, e ele some da lista pra ninguém repetir.
 
 ```
 enxovalgk/
-├── index.html     # o site inteiro (HTML + CSS + JS, sem build e sem dependências)
-├── supabase.sql   # cria a tabela e as regras de segurança do banco
+├── index.html     # o site dos convidados (HTML + CSS + JS, sem build e sem dependências)
+├── items.js       # a lista de itens do enxoval (é aqui que você edita)
+├── admin.html     # painel do casal: quem deu o quê (protegido por código)
+├── supabase.sql   # cria as tabelas, a privacidade e o acesso do casal
 ├── docs/          # imagens e GIF deste README
 └── README.md
 ```
 
 - **Front:** uma única página, sem framework. Abre em qualquer lugar.
 - **Banco:** tabela `presentes (item_id UNIQUE, nome)` no Supabase, acessada pela API REST direto do navegador.
-- **Segurança:** Row Level Security ligado. Visitantes só podem **ler** e **inserir**. Ninguém consegue editar ou apagar reserva pelo site.
+- **Segurança:** Row Level Security ligado. Visitantes só podem **inserir** e **ler o `item_id`** (a coluna do nome é bloqueada). Ninguém consegue editar ou apagar reserva pelo site.
+- **Painel do casal:** uma função no banco (`admin_lista`) devolve os nomes só quando recebe o código certo. O código nunca fica no repositório, só o *hash* dele fica no banco.
 
 ## 🚀 Colocando no ar
 
 ### 1. Banco de dados (Supabase, grátis)
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Abra **SQL Editor → New query**, cole o conteúdo de [`supabase.sql`](supabase.sql) e clique em **Run**.
-3. Em **Project Settings → API Keys**, copie a **Project URL** e a **Publishable key** (`sb_publishable_…`).
-4. No topo do `<script>` do [`index.html`](index.html), preencha:
+2. Escolha um **código de acesso** (longo, tipo uma senha) e gere o hash dele no terminal:
+
+   ```bash
+   printf 'SEU-CODIGO-AQUI' | shasum -a 256
+   ```
+
+3. Abra [`supabase.sql`](supabase.sql), troque `SEU_HASH_AQUI` pelo hash gerado, cole tudo no **SQL Editor → New query** e clique em **Run**.
+4. Em **Project Settings → API Keys**, copie a **Project URL** e a **Publishable key** (`sb_publishable_…`).
+5. Preencha no topo do `<script>` do [`index.html`](index.html) (e as duas constantes no topo do [`admin.html`](admin.html)):
 
 ```js
 const CONFIG = {
@@ -93,9 +110,19 @@ open index.html
 
 É só isso. Não precisa instalar nada.
 
+## 🗝️ Painel do casal
+
+Abra `admin.html` (no site publicado fica em `…/admin.html`), digite o código e pronto: lista de quem deu cada presente, horário, o que ainda falta e botão de planilha CSV.
+
+A página tem `noindex` e só mostra algo com o código certo. **Guarde o código só com vocês.** Para trocar, gere outro hash e rode no SQL Editor:
+
+```sql
+update public.admin_config set code_hash = 'NOVO_HASH' where id = 1;
+```
+
 ## 🛠️ Mexendo na lista
 
-Os itens ficam no array `ITENS`, dentro do `index.html`:
+Os itens ficam no array `ITENS`, no arquivo [`items.js`](items.js):
 
 ```js
 {
@@ -124,7 +151,7 @@ Para **tirar** um item da lista, apague a linha dele.
 
 | Quero… | Faço assim |
 |---|---|
-| Ver quem deu o quê | Supabase → **Table Editor → `presentes`** |
+| Ver quem deu o quê | `admin.html` com o código (ou Supabase → **Table Editor → `presentes`**) |
 | Desfazer uma reserva | Na mesma tabela, apague a linha do item |
 | Zerar tudo | SQL Editor → `delete from public.presentes;` |
 
