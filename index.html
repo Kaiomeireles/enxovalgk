@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nosso Enxoval · Lista de Presentes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171717'/%3E%3Cpath d='M14 31 32 16l18 15v19a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z' fill='%23fff'/%3E%3Crect x='27' y='36' width='10' height='16' rx='2' fill='%23171717'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -69,6 +71,23 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 .btn.ghost{background:var(--soft);color:var(--ink)}.btn.ghost:hover{background:#e9e9e7}
 .err{color:#b91c1c;font-size:13px;margin-bottom:8px;font-weight:500}
 .thanks .opts{justify-content:center;margin-bottom:18px}
+.welcome{position:fixed;inset:0;z-index:100;background:#fff;display:none;overflow-y:auto;padding:28px 22px}
+.welcome.open{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.w-in{max-width:520px;margin:6vh auto 40px}
+.w-in .pill{margin-bottom:22px}
+.w-in h2{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.035em;margin-bottom:22px}
+.w-in p.story{font-size:17px;color:#404040;margin-bottom:16px;line-height:1.6}
+.w-in p.story b{color:var(--ink)}
+.w-form{margin-top:30px;background:var(--soft);border-radius:24px;padding:22px}
+.w-form label{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
+.w-form input{width:100%;border:2px solid transparent;background:#fff;border-radius:14px;padding:15px;font:600 16px 'Plus Jakarta Sans';outline:none;margin-bottom:12px}
+.w-form input:focus{border-color:var(--ink)}
+.w-form .btn{width:100%}
+.w-err{color:#b91c1c;font-size:13px;font-weight:500;min-height:18px;margin-bottom:6px}
+.w-steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;font-size:13px;color:var(--muted);font-weight:500}
+.ola{margin-top:18px;font-size:15px;font-weight:600}.ola a{color:var(--muted);font-weight:500;margin-left:8px}
+#troca{color:var(--ink);font-weight:600}
 @media(min-width:600px){.ov{align-items:center;padding:20px}.modal{border-radius:28px}}
 @media(max-width:560px){.hero{padding:40px 18px 24px}main{padding:22px 16px 70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.card{min-width:0}.card h3{font-size:15px}.btn{padding:12px 8px;font-size:13px}.card .opts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.card .opts::-webkit-scrollbar{display:none}.opt{flex:none;font-size:11px;padding:5px 9px}.bar-in{padding:10px 16px}.tag{left:8px;right:8px;bottom:8px;padding:8px;font-size:12px}}
 </style>
@@ -80,6 +99,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
   <span class="pill">Lista de presentes</span>
   <h1 id="titulo">Nosso enxoval</h1>
   <p id="sub"></p>
+  <div class="ola" id="ola" hidden></div>
   <div class="steps"><span class="step"><b>1</b>Escolha um item</span><span class="step"><b>2</b>Deixe seu nome</span><span class="step"><b>3</b>Compre por um dos links</span></div>
 </header>
 
@@ -89,12 +109,31 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
   <div class="empty" id="empty" hidden>Nada por aqui ainda</div>
 </main>
 
+<div class="welcome" id="welcome"><div class="w-in">
+  <span class="pill">Antes de começar</span>
+  <h2 id="w-titulo"></h2>
+  <div id="w-historia"></div>
+  <form class="w-form" id="w-form">
+    <label for="w-nome">Como você se chama?</label>
+    <input id="w-nome" placeholder="Seu nome" maxlength="60" autocomplete="name">
+    <div class="w-err" id="w-err"></div>
+    <button class="btn" type="submit">Entrar na lista →</button>
+  </form>
+  <div class="w-steps"><span>1 · Diga seu nome</span><span>2 · Escolha um item</span><span>3 · Ele fica reservado pra você</span></div>
+</div></div>
+
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 
 <script>
 const CONFIG = {
   TITULO: "Nosso enxoval",
   SUBTITULO: "Estamos montando nossa casa e escolhemos algumas coisas. Reserve um item, assim ninguém repete — e o item some da lista.",
+  BV_TITULO: "Cada coisa da nossa casa vai ter um pedacinho de vocês.",
+  HISTORIA: [
+    "A gente não chegou até aqui sozinho. Teve gente que apareceu no começo, gente que ficou na correria, gente que riu junto e gente que segurou a barra quando a vida apertou.",
+    "Agora estamos montando nossa casa, e ela só faz sentido porque <b>vocês fazem parte da nossa vida</b>. A gente ama cada um de vocês, de verdade.",
+    "Por isso cada presente vai ter um lugar especial aqui dentro, e a história dele vai começar com o seu nome."
+  ],
   SUPABASE_URL: "https://jrhemkeqspspnausdgko.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_-gvdS3SdsVcSRmmXyXg3GQ_JWxLrdkw"
 };
@@ -198,13 +237,15 @@ function renderGrid(){
 
 function abrir(id){
   const i=ITENS.find(x=>x.id===id);
+  const conhecido=store.getItem("meu_nome")||"";
   $("#modal").className="modal";
   $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>${esc(i.nome)}</h2>
-    <p>Escreva seu nome para reservar este presente.</p>
-    <input id="nome" placeholder="Seu nome" maxlength="60" autocomplete="name" value="${esc(store.getItem("meu_nome")||"")}">
+    <p>${conhecido?`Reservar para <b>${esc(conhecido)}</b>? <a href="#" id="troca">Não sou eu</a>`:"Escreva seu nome para reservar este presente."}</p>
+    <input id="nome" placeholder="Seu nome" maxlength="60" autocomplete="name" style="${conhecido?"display:none":""}" value="${esc(conhecido||"")}">
     <div class="err" id="err"></div>
     <div class="row"><button class="btn ghost" id="cancel">Voltar</button><button class="btn" id="ok">Reservar</button></div>`;
-  $("#ov").classList.add("open"); setTimeout(()=>$("#nome").focus(),50);
+  $("#ov").classList.add("open"); if(!conhecido) setTimeout(()=>$("#nome").focus(),50);
+  const tr=$("#troca"); if(tr) tr.onclick=e=>{e.preventDefault();$("#nome").style.display="";$("#nome").value="";tr.parentElement.textContent="Escreva seu nome:";$("#nome").focus()};
   $("#cancel").onclick=fechar;
   const enviar=async()=>{
     const nome=$("#nome").value.trim();
@@ -228,9 +269,30 @@ $("#ov").onclick=e=>{if(e.target.id==="ov")fechar()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
 
 async function carregar(){try{const l=await db.listar();reservas={};l.forEach(x=>reservas[x.item_id]=x.nome);renderGrid()}catch(e){console.warn(e)}}
+function atualizaOla(){
+  const n=store.getItem("meu_nome"), o=$("#ola");
+  if(!n){o.hidden=true;return}
+  o.hidden=false; o.innerHTML=`Oi, ${esc(n.split(" ")[0])} 👋 <a href="#" id="mudar">não sou eu</a>`;
+  $("#mudar").onclick=e=>{e.preventDefault();store.setItem("meu_nome","");atualizaOla();boasVindas()};
+}
+function boasVindas(){
+  if(store.getItem("meu_nome")) return;
+  $("#w-titulo").textContent=CONFIG.BV_TITULO;
+  $("#w-historia").innerHTML=CONFIG.HISTORIA.map(p=>`<p class="story">${p}</p>`).join("");
+  $("#welcome").classList.add("open"); document.body.style.overflow="hidden";
+  setTimeout(()=>$("#w-nome").focus(),300);
+}
+$("#w-form").onsubmit=e=>{
+  e.preventDefault();
+  const n=$("#w-nome").value.trim();
+  if(n.length<2){$("#w-err").textContent="Digite seu nome para continuar";return}
+  store.setItem("meu_nome",n);
+  $("#welcome").classList.remove("open"); document.body.style.overflow="";
+  atualizaOla(); window.scrollTo({top:0});
+};
 $("#titulo").textContent=CONFIG.TITULO; $("#sub").textContent=CONFIG.SUBTITULO;
 if(!ONLINE)$("#demo").hidden=false;
-renderChips();renderGrid();carregar();
+renderChips();renderGrid();carregar();atualizaOla();boasVindas();
 setInterval(carregar,20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
 </script>
