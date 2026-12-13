@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nosso Enxoval · Lista de Presentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f5f5f4;--line:#ebebe9;--ink:#171717;--muted:#737373;--ok:#15803d;--ok-bg:#ecf8f0;--radius:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+.demo{background:#fef3c7;color:#92400e;text-align:center;font-size:12px;padding:8px 12px}
+
+.hero{max-width:1120px;margin:auto;padding:64px 24px 36px}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.hero h1{font-size:clamp(44px,8vw,88px);line-height:1;font-weight:800;letter-spacing:-.04em;margin:18px 0 14px}
+.hero p{max-width:540px;color:var(--muted);font-size:17px}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--soft);padding:9px 14px;border-radius:999px}
+.step b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px}
+
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:auto;padding:12px 24px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.bar-in::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 13px 'Plus Jakarta Sans';cursor:pointer;transition:.15s}
+.chip:hover{background:#e9e9e7}
+.chip.on{background:var(--ink);color:#fff}
+.sp{flex:1}
+.count{flex:none;font-size:13px;color:var(--muted);white-space:nowrap;font-weight:500}
+
+main{max-width:1120px;margin:auto;padding:32px 24px 90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;border-radius:var(--radius);background:#fff;transition:.2s}
+.photo{position:relative;aspect-ratio:1/1;background:var(--soft);border-radius:var(--radius);overflow:hidden;display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:10px;transition:.3s}
+.card:hover .photo img{transform:scale(1.04)}
+.photo .ph{font-size:56px}
+.body{padding:14px 4px 4px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card h3{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.note{font-size:13px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);padding:6px 11px;border-radius:999px;text-decoration:none;transition:.15s}
+.opt:hover{background:var(--ink);color:#fff}
+.btn{margin-top:auto;border:0;border-radius:14px;padding:14px 16px;font:700 14px 'Plus Jakarta Sans';cursor:pointer;background:var(--ink);color:#fff;transition:.15s}
+.btn:hover{background:#333}
+.btn:disabled{opacity:.6}
+.spacer{flex:1;min-height:6px}
+.card.taken .photo img{filter:grayscale(1);opacity:.35}
+.card.taken h3{color:#a3a3a3;text-decoration:line-through}
+.tag{position:absolute;left:12px;bottom:12px;right:12px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:50;backdrop-filter:blur(4px)}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:28px 28px 0 0;max-width:460px;width:100%;padding:28px 24px 30px;text-align:center;animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.modal .thumb{width:110px;height:110px;margin:0 auto 14px;background:var(--soft);border-radius:22px;display:grid;place-items:center;overflow:hidden}
+.modal .thumb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:8px}
+.modal h2{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.modal p{color:var(--muted);font-size:14px;margin:8px 0 18px}
+.modal input{width:100%;border:2px solid var(--line);border-radius:14px;padding:15px;font:600 16px 'Plus Jakarta Sans';text-align:center;outline:none;margin-bottom:10px}
+.modal input:focus{border-color:var(--ink)}
+.row{display:flex;gap:10px}.row .btn{flex:1;margin:0}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.ghost:hover{background:#e9e9e7}
+.err{color:#b91c1c;font-size:13px;margin-bottom:8px;font-weight:500}
+.thanks .opts{justify-content:center;margin-bottom:18px}
+@media(min-width:600px){.ov{align-items:center;padding:20px}.modal{border-radius:28px}}
+@media(max-width:560px){.hero{padding:40px 18px 24px}main{padding:22px 16px 70px}.grid{grid-template-columns:1fr 1fr;gap:16px 12px}.card h3{font-size:15px}.btn{padding:12px 8px;font-size:13px}.bar-in{padding:10px 16px}.tag{left:8px;right:8px;bottom:8px;padding:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Modo demonstração: os nomes ficam só neste aparelho. Ligue o Supabase (LEIA-ME.md) para valer para todo mundo.</div>
+
+<header class="hero">
+  <span class="pill">Lista de presentes</span>
+  <h1 id="titulo">Nosso enxoval</h1>
+  <p id="sub"></p>
+  <div class="steps"><span class="step"><b>1</b>Escolha um item</span><span class="step"><b>2</b>Deixe seu nome</span><span class="step"><b>3</b>Compre por um dos links</span></div>
+</header>
+
+<nav class="bar"><div class="bar-in" id="chips"></div></nav>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Nada por aqui ainda</div>
+</main>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+const CONFIG = {
+  TITULO: "Nosso enxoval",
+  SUBTITULO: "Estamos montando nossa casa e escolhemos algumas coisas. Reserve um item, assim ninguém repete — e o item some da lista.",
+  SUPABASE_URL: "https://jrhemkeqspspnausdgko.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_-gvdS3SdsVcSRmmXyXg3GQ_JWxLrdkw"
+};
+
+/* img = foto (CDN da Magalu) · magalu = link do produto · q = busca nas outras lojas.
+   Para trocar/adicionar links, use "opcoes":[{loja:"Amazon",url:"..."}] no item. */
+const ITENS = [
+  {"id": "airfryer", "nome": "Air Fryer Mondial Forno Oven 12L", "cat": "Cozinha", "q": "air fryer mondial afon-12l-bi", "img": "air-fryer-mondial-forno-oven-afon-12l-bi-preto-e-inox-12l/magazineluiza/237219400/508e5917971a923ec7ae78025e2247c2.jpg", "magalu": "air-fryer-mondial-forno-oven-afon-12l-bi-preto-e-inox-12l/p/237219400/ep/efso/", "note": "Modelo AFON-12L-BI · Preto e Inox"},
+  {"id": "cafeteira", "nome": "Cafeteira Espresso Mondial Dolce Crema 20 Bar", "cat": "Cozinha", "q": "cafeteira espresso dolce crema mondial c-21-e-cnp", "img": "cafeteira-espresso-dolce-crema-20-bar-mondial-preto-inox-1200w-c21ecnp/mercadofacilstore/74655-02/85a550b9101d7263018322db677fbbae.jpeg", "magalu": "cafeteira-espresso-dolce-crema-20-bar-mondial-preto-inox-1200w-c21ecnp/p/dcajea3hhk/ep/cfex/", "note": "Modelo C-21-E-CNP · Preto/Inox"},
+  {"id": "microondas", "nome": "Micro-ondas 25L", "cat": "Cozinha", "q": "micro-ondas 25 litros", "img": "micro-ondas-philco-25l-funcao-tira-odor-1100w-pm27/philcooficial/22749/26bf5489a57a20e7090adaaecdf84a51.jpeg", "magalu": "micro-ondas-philco-25l-funcao-tira-odor-1100w-pm27/p/kcg7djdd88/ed/mond/"},
+  {"id": "batedeira", "nome": "Batedeira planetária", "cat": "Cozinha", "q": "batedeira planetaria", "img": "batedeira-planetaria-mondial-branco-e-inox-700w-premium-12-velocidades/magazineluiza/021259900/828a2206714c251df97ab3397d4d1f1f.jpg", "magalu": "batedeira-planetaria-mondial-branco-e-inox-700w-premium-12-velocidades/p/021259900/ep/btdc/"},
+  {"id": "tacas", "nome": "Taças de vinho", "cat": "Cozinha", "q": "jogo taças de vinho", "img": "jogo-de-tacas-para-vinho-cristal-450ml-6-pecas-haus-sense-bohemia/magazineluiza/142270100/bc74e6491fa073f5b301e6af4a407bc9.jpg", "magalu": "jogo-de-tacas-para-vinho-cristal-450ml-6-pecas-haus-sense-bohemia/p/142270100/ud/tavi/"},
+  {"id": "fondue", "nome": "Aparelho de fondue", "cat": "Cozinha", "q": "aparelho de fondue", "img": "maquina-panela-de-fondue-eletrica-funcao-aquecer-derreter-220v-fondue-cor-branca-220v/lojamixpromo2024/220vfondue2/d7faa478dd0fb97d124211fc212105b3.jpeg", "magalu": "maquina-panela-de-fondue-eletrica-funcao-aquecer-derreter-220v-fondue-cor-branca-220v/p/hj83234c22/ep/fnde/"},
+  {"id": "tabua", "nome": "Tábua de cortar de madeira", "cat": "Cozinha", "q": "tábua de corte madeira", "img": "tabua-de-corte-de-madeira-retangular-tramontina-kitchen-40x27cm/magazineluiza/238299400/6cf70255a10a4319fb357ea69b722ab1.jpg", "magalu": "tabua-de-corte-de-madeira-retangular-tramontina-kitchen-40x27cm/p/238299400/ud/tbpc/"},
+  {"id": "sanduicheira", "nome": "Sanduicheira", "cat": "Cozinha", "q": "sanduicheira grill", "img": "sanduicheira-grill-itatiaia-essencial-750w-preto-sdess1003/magazineluiza/240936200/749434bb6e530fd8f8489935e3b4253d.jpg", "magalu": "sanduicheira-grill-itatiaia-essencial-750w-preto-sdess1003/p/240936200/ep/gset/"},
+  {"id": "panos-prato", "nome": "Kit de panos de prato", "cat": "Cozinha", "q": "kit pano de prato", "img": "kit-12-copa-pano-de-prato-listrado-atoalhado-listrado-margex/margex/9825a/5d6dc02997b7efef99ad3f74411174ab.jpeg", "magalu": "kit-12-copa-pano-de-prato-listrado-atoalhado-listrado-margex/p/cfh9hah2f7/cm/cmpp/"},
+  {"id": "pano-mesa", "nome": "Toalha de mesa", "cat": "Mesa", "q": "toalha de mesa", "img": "toalha-mesa-plastica-termica-renda-art-4-e-6-lugares-160-idealiza/idealizacomerciodeutilidadesltda/tomerendaa160/94e916967518ca8319777a1442fb1666.jpeg", "magalu": "toalha-mesa-plastica-termica-renda-art-4-e-6-lugares-160-idealiza/p/aj5a53chdb/cm/ctmt/"},
+  {"id": "sousplat", "nome": "Sousplat", "cat": "Mesa", "q": "sousplat", "img": "sousplat-jogo-americano-6-lugares-sintetico-30cmx40cm-decore-facil-shop/fldecorefacilmarilialtda/93463p/ae82ff52532a07d945311d02feae6c5f.jpeg", "magalu": "sousplat-jogo-americano-6-lugares-sintetico-30cmx40cm-decore-facil-shop/p/ja14ch9fj3/ud/soup/"},
+  {"id": "filtro-agua", "nome": "Filtro / purificador de água", "cat": "Casa & Eletro", "q": "purificador de água", "img": "purificador-de-agua-ibbl-vivax-prata-filtragem-eficiente-e-agua-sempre-fresca/hrscmagazine/vivax-prata/55c52859164784a01f45d10290d3f6fc.jpeg", "magalu": "https://www.magazineluiza.com.br/purificador-de-agua-ibbl-vivax-prata-filtragem-eficiente-e-agua-sempre-fresca/p/aejhdha3ba/ep/purf/", "note": "Muito importante pra gente!"},
+  {"id": "maquina", "nome": "Máquina de lavar roupas", "cat": "Casa & Eletro", "q": "máquina de lavar roupas", "img": "lavadora-de-roupas-electrolux-13kg-cesto-inox-10-programas-de-lavagem-branca-efficient-lda13/magazineluiza/240441400/96cb4478c5ae493ff69e1a04368fa82a.jpg", "magalu": "lavadora-de-roupas-electrolux-13kg-cesto-inox-10-programas-de-lavagem-branca-efficient-lda13/p/240441400/ed/lava/", "note": "Pode ser vaquinha entre amigos e família!"},
+  {"id": "robo", "nome": "Robô aspirador", "cat": "Casa & Eletro", "q": "robo aspirador", "img": "robo-aspirador-wap-w96-30w/magazineluiza/238011700/dad56cd554f87617bd26b15a3f6d0293.jpg", "magalu": "robo-aspirador-wap-w96-30w/p/238011700/ep/eprb/", "note": "Um aspirador de mão também serve!"},
+  {"id": "roku", "nome": "Roku", "cat": "Casa & Eletro", "q": "roku express", "img": "roku-express-dispositivo-de-streaming-para-tv-hd-full-hd-negcerto/negociocertoeletronicos/1778105eb8f811ef802a4201ac18503c/7f9034afd5566119374d0065796f8aec.jpeg", "magalu": "roku-express-dispositivo-de-streaming-para-tv-hd-full-hd-negcerto/p/decjf8j0e7/et/strm/"},
+  {"id": "hdmi", "nome": "Cabo HDMI", "cat": "Casa & Eletro", "q": "cabo hdmi 2.0", "img": "cabo-hdmi-2-0-profissional-ultra-4k-de-1-a-10-metros-blindado-gold-garantia-3-anos-aquario/mgparts/4k02/4d4fdfb4f21425177654ff1b0e4d55f1.jpeg", "magalu": "cabo-hdmi-2-0-profissional-ultra-4k-de-1-a-10-metros-blindado-gold-garantia-3-anos-aquario/p/dha2483eh9/in/chdm/"},
+  {"id": "roupa-cama", "nome": "Kit roupa de cama queen", "cat": "Quarto & Banho", "q": "kit roupa de cama queen", "img": "kit-jogo-lencol-roupa-cama-casal-queen-5-pcs-elastico-fronha-toque-seda-macio-decoracao-quarto-luxo-flohlish-decor/flohlishdecor/lencol-queen-5pcs-linha-verde/324d1bd2a34ed4cf024f0ea384d5da6a.jpeg", "magalu": "kit-jogo-lencol-roupa-cama-casal-queen-5-pcs-elastico-fronha-toque-seda-macio-decoracao-quarto-luxo-flohlish-decor/p/jadd18ch89/cm/cjct/"},
+  {"id": "toalhas", "nome": "Jogo de toalhas de banho", "cat": "Quarto & Banho", "q": "jogo de toalhas de banho", "img": "jogo-de-toalhas-gigante-banhao-6-pecas-quasar-rubi-branco-azul-03-banho-03-rosto-lmpeter/marbelytoalhas/jqo12/6609ccf52b36017e11db44aff62f5e86.jpeg", "magalu": "jogo-de-toalhas-gigante-banhao-6-pecas-quasar-rubi-branco-azul-03-banho-03-rosto-lmpeter/p/kjgc7e8ec4/cm/joto/"},
+  {"id": "tapete-banho", "nome": "Tapete de banheiro", "cat": "Quarto & Banho", "q": "tapete de banheiro", "img": "tapete-de-pedra-diatomita-para-banheiro-cinza-60cm-x-39cm-lyor/mg777/by220786/13dde348e3e2da4c74e096baf411121c.jpeg", "magalu": "tapete-de-pedra-diatomita-para-banheiro-cinza-60cm-x-39cm-lyor/p/fhka160jj4/cm/ctba/"},
+  {"id": "desentupidor", "nome": "Desentupidor", "cat": "Limpeza", "q": "desentupidor", "img": "desentupidor-ralo-cuba-pia-vaso-cano-pinca-pegador-de-cabelo-60cm-falcon/falconecom/ttz0259/6b19796baf8619c946c7c91be580ae7a.jpeg", "magalu": "desentupidor-ralo-cuba-pia-vaso-cano-pinca-pegador-de-cabelo-60cm-falcon/p/gg89f6f9cc/ud/dstp/"},
+  {"id": "limpa-privada", "nome": "Escova sanitária", "cat": "Limpeza", "q": "escova sanitária", "img": "escova-e-suporte-para-vaso-sanitario-em-aco-inoxidavel-cromado-prateado-de-chao-com-tampa-para-maior-higiene-petrox-comercial/supertemdelivery/82714/a8fe3a59552514957c6327246d00c1be.jpeg", "magalu": "escova-e-suporte-para-vaso-sanitario-em-aco-inoxidavel-cromado-prateado-de-chao-com-tampa-para-maior-higiene-petrox-comercial/p/ejdc7g505a/ud/esvs/"},
+  {"id": "lixo-banheiro", "nome": "Lixeira de banheiro", "cat": "Limpeza", "q": "lixeira banheiro", "img": "lixeira-pedal-cesto-de-lixo-tampa-12-litros-preta-cozinha-banheiro-viel/emporioctez/viel-lix-3543/dfa01f9376bdf518413af4a8ce23e89b.jpeg", "magalu": "lixeira-pedal-cesto-de-lixo-tampa-12-litros-preta-cozinha-banheiro-viel/p/afdghgh412/ud/udli/"}
+];
+
+ITENS.find(i=>i.id==="robo").extra=[{loja:"Aspirador de mão/vertical",url:"https://www.magazineluiza.com.br/busca/aspirador+de+po+portatil+de+mao/"}];
+
+const ONLINE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+const H = {apikey:CONFIG.SUPABASE_ANON_KEY, "Content-Type":"application/json"};
+const API = CONFIG.SUPABASE_URL + "/rest/v1/presentes";
+const store = (()=>{const m={};try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage}catch(e){return {getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}}}})();
+
+const db = {
+  async listar(){
+    if(!ONLINE) return JSON.parse(store.getItem("demo_presentes")||"[]");
+    const r = await fetch(API+"?select=item_id,nome",{headers:H});
+    if(!r.ok) throw new Error("falha"); return r.json();
+  },
+  async reservar(item_id,nome){
+    if(!ONLINE){
+      const l=JSON.parse(store.getItem("demo_presentes")||"[]");
+      if(l.some(x=>x.item_id===item_id)) return "conflito";
+      l.push({item_id,nome}); store.setItem("demo_presentes",JSON.stringify(l)); return "ok";
+    }
+    const r = await fetch(API,{method:"POST",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify({item_id,nome})});
+    if(r.status===409) return "conflito";
+    if(!r.ok) throw new Error("falha"); return "ok";
+  }
+};
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let reservas={}, filtro="Todos", soDisp=false;
+const cats=["Todos",...new Set(ITENS.map(i=>i.cat))];
+
+function imgUrl(i,size){ return i.img ? "https://a-static.mlcdn.com.br/"+size+"/"+i.img : ""; }
+function imgTag(i){
+  if(!i.img) return `<span class="ph">🎁</span>`;
+  return `<img loading="lazy" alt="${esc(i.nome)}" src="${imgUrl(i,"600x600")}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${imgUrl(i,"350x350")}'}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'🎁'}))}">`;
+}
+function opcoesDe(i){
+  if(i.opcoes) return i.opcoes;
+  const q=encodeURIComponent(i.q||i.nome);
+  const o=[];
+  if(i.magalu) o.push({loja:"Magalu",url:i.magalu});
+  if(i.extra) o.push(...i.extra);
+  o.push({loja:"Mercado Livre",url:"https://lista.mercadolivre.com.br/"+q},{loja:"Shopee",url:"https://shopee.com.br/search?keyword="+q},{loja:"Amazon",url:"https://www.amazon.com.br/s?k="+q});
+  return o;
+}
+const optsHtml=i=>opcoesDe(i).map(o=>`<a class="opt" target="_blank" rel="noopener" href="${esc(o.url)}">${esc(o.loja)} ↗</a>`).join("");
+
+function renderChips(){
+  $("#chips").innerHTML=cats.map(c=>`<button class="chip ${c===filtro?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")
+   +`<span class="sp"></span><button class="chip ${soDisp?"on":""}" id="disp">Só disponíveis</button><span class="count" id="count"></span>`;
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{filtro=b.dataset.c;renderChips();renderGrid()});
+  $("#disp").onclick=()=>{soDisp=!soDisp;renderChips();renderGrid()};
+}
+function renderGrid(){
+  const livres=ITENS.filter(i=>!reservas[i.id]).length;
+  const c=$("#count"); if(c) c.textContent=livres+" de "+ITENS.length+" disponíveis";
+  let l=ITENS.filter(i=>(filtro==="Todos"||i.cat===filtro)&&(!soDisp||!reservas[i.id]));
+  l=[...l.filter(i=>!reservas[i.id]),...l.filter(i=>reservas[i.id])];
+  $("#empty").hidden=l.length>0;
+  $("#grid").innerHTML=l.map(i=>{const n=reservas[i.id];return `
+   <article class="card ${n?"taken":""}">
+     <div class="photo">${imgTag(i)}${n?`<div class="tag">🎁 Presente de ${esc(n)}</div>`:""}</div>
+     <div class="body">
+       <div class="cat">${esc(i.cat)}</div><h3>${esc(i.nome)}</h3>
+       ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
+       <div class="spacer"></div>
+       ${n?"":`<div class="opts">${optsHtml(i)}</div><button class="btn" data-id="${i.id}">Vou dar este presente</button>`}
+     </div></article>`}).join("");
+  document.querySelectorAll(".btn[data-id]").forEach(b=>b.onclick=()=>abrir(b.dataset.id));
+}
+
+function abrir(id){
+  const i=ITENS.find(x=>x.id===id);
+  $("#modal").className="modal";
+  $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>${esc(i.nome)}</h2>
+    <p>Escreva seu nome para reservar este presente.</p>
+    <input id="nome" placeholder="Seu nome" maxlength="60" autocomplete="name" value="${esc(store.getItem("meu_nome")||"")}">
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn ghost" id="cancel">Voltar</button><button class="btn" id="ok">Reservar</button></div>`;
+  $("#ov").classList.add("open"); setTimeout(()=>$("#nome").focus(),50);
+  $("#cancel").onclick=fechar;
+  const enviar=async()=>{
+    const nome=$("#nome").value.trim();
+    if(nome.length<2){$("#err").textContent="Digite seu nome";return}
+    $("#ok").disabled=true;$("#ok").textContent="Salvando…";
+    try{
+      const r=await db.reservar(i.id,nome);
+      if(r==="conflito"){$("#err").textContent="Alguém acabou de escolher este item.";await carregar();setTimeout(fechar,1600);return}
+      store.setItem("meu_nome",nome); reservas[i.id]=nome; renderGrid();
+      $("#modal").className="modal thanks";
+      $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>Obrigado, ${esc(nome.split(" ")[0])}!</h2>
+        <p>Reservado para você. Agora é só comprar por um destes links:</p>
+        <div class="opts">${optsHtml(i)}</div><button class="btn" id="fim" style="width:100%">Fechar</button>`;
+      $("#fim").onclick=fechar;
+    }catch(e){$("#err").textContent="Não deu certo. Tente de novo.";$("#ok").disabled=false;$("#ok").textContent="Reservar"}
+  };
+  $("#ok").onclick=enviar; $("#nome").onkeydown=e=>{if(e.key==="Enter")enviar()};
+}
+function fechar(){$("#ov").classList.remove("open")}
+$("#ov").onclick=e=>{if(e.target.id==="ov")fechar()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+
+async function carregar(){try{const l=await db.listar();reservas={};l.forEach(x=>reservas[x.item_id]=x.nome);renderGrid()}catch(e){console.warn(e)}}
+$("#titulo").textContent=CONFIG.TITULO; $("#sub").textContent=CONFIG.SUBTITULO;
+if(!ONLINE)$("#demo").hidden=false;
+renderChips();renderGrid();carregar();
+setInterval(carregar,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
+</script>
+</body>
+</html>
