@@ -45,6 +45,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 .cat{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card h3{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
 .note{font-size:13px;color:var(--muted)}
+.meus{background:var(--ok-bg);border-radius:16px;padding:16px;margin-bottom:18px}.meus h2{font-size:17px;margin:0 0 10px}.meus .meu{padding:10px 0;border-top:1px solid rgba(0,0,0,.08)}.meus .meu b{display:block;margin-bottom:4px}.meus .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);padding:6px 11px;border-radius:999px;text-decoration:none;transition:.15s}
 .opt:hover{background:var(--ink);color:#fff}
@@ -114,6 +115,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 
 <nav class="bar"><div class="bar-in" id="chips"></div></nav>
 <main>
+  <section class="meus" id="meus" hidden></section>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>Nada por aqui ainda</div>
 </main>
@@ -180,6 +182,14 @@ const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let reservas={}, filtro="Todos", soDisp=false;
 const meus=()=>JSON.parse(store.getItem("meus_itens")||"[]");
+/* de quem é cada reserva feita neste aparelho (para lembrar a pessoa) */
+const donos=()=>JSON.parse(store.getItem("meus_donos")||"{}");
+function renderMeus(){
+  const nome=(store.getItem("meu_nome")||"").trim(), d=donos();
+  const l=ITENS.filter(i=>nome && reservas[i.id] && meus().includes(i.id) && (!d[i.id]||d[i.id]===nome.toLowerCase()));
+  const box=$("#meus"); box.hidden=!l.length;
+  box.innerHTML=l.length?`<h2>🎁 ${esc(nome.split(" ")[0])}, você já escolheu:</h2>`+l.map(i=>`<div class="meu"><b>${esc(i.nome)}</b>${i.note?`<div class="note">${esc(i.note)}</div>`:""}${avisoGrande(i)}<div class="opts">${optsHtml(i)}</div></div>`).join(""):"";
+}
 const cats=["Todos",...new Set(ITENS.map(i=>i.cat))];
 
 function imgUrl(i,size){ return i.img ? "https://a-static.mlcdn.com.br/"+size+"/"+i.img : ""; }
@@ -207,6 +217,7 @@ function renderChips(){
   $("#disp").onclick=()=>{soDisp=!soDisp;renderChips();renderGrid()};
 }
 function renderGrid(){
+  renderMeus();
   const fixos=ITENS.filter(i=>!i.aberto), livres=fixos.filter(i=>!reservas[i.id]).length;
   const c=$("#count"); if(c) c.textContent=livres+" de "+fixos.length+" disponíveis";
   let l=ITENS.filter(i=>(filtro==="Todos"||i.cat===filtro)&&(!soDisp||!reservas[i.id]));
@@ -253,7 +264,7 @@ async function abrir(id){
     try{
       const r=await db.reservar(i.id,nome);
       if(r==="conflito"){await carregar();jaReservado(i);return}
-      store.setItem("meu_nome",nome); store.setItem("meus_itens",JSON.stringify([...new Set([...meus(),i.id])])); reservas[i.id]=true; renderGrid();
+      store.setItem("meu_nome",nome); store.setItem("meus_itens",JSON.stringify([...new Set([...meus(),i.id])])); store.setItem("meus_donos",JSON.stringify({...donos(),[i.id]:nome.toLowerCase()})); reservas[i.id]=true; renderGrid();
       $("#modal").className="modal thanks";
       $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>Obrigado, ${esc(nome.split(" ")[0])}!</h2>
         <p>Reservado para você. Agora é só comprar por um destes links:</p>
@@ -270,6 +281,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
 
 async function carregar(){try{const l=await db.listar();reservas={};l.forEach(x=>reservas[x.item_id]=x.nome||true);renderGrid()}catch(e){console.warn(e)}}
 function atualizaOla(){
+  renderMeus();
   const n=store.getItem("meu_nome"), o=$("#ola");
   if(!n){o.hidden=true;return}
   o.hidden=false; o.innerHTML=`Oi, ${esc(n.split(" ")[0])} 👋 <a href="#" id="mudar">não sou eu</a>`;
