@@ -134,7 +134,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 
-<script src="items.js?v=20261231e"></script>
+<script src="items.js?v=20261231f"></script>
 <script>
 const CONFIG = {
   TITULO: "Nosso enxoval",
@@ -207,8 +207,8 @@ function renderChips(){
   $("#disp").onclick=()=>{soDisp=!soDisp;renderChips();renderGrid()};
 }
 function renderGrid(){
-  const livres=ITENS.filter(i=>!reservas[i.id]).length;
-  const c=$("#count"); if(c) c.textContent=livres+" de "+ITENS.length+" disponíveis";
+  const fixos=ITENS.filter(i=>!i.aberto), livres=fixos.filter(i=>!reservas[i.id]).length;
+  const c=$("#count"); if(c) c.textContent=livres+" de "+fixos.length+" disponíveis";
   let l=ITENS.filter(i=>(filtro==="Todos"||i.cat===filtro)&&(!soDisp||!reservas[i.id]));
   l=[...l.filter(i=>!reservas[i.id]),...l.filter(i=>reservas[i.id])];
   $("#empty").hidden=l.length>0;
@@ -220,7 +220,7 @@ function renderGrid(){
        ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
        ${avisoGrande(i)}
        <div class="spacer"></div>
-       <div class="opts">${optsHtml(i)}</div>${n?"":`<button class="btn" data-id="${i.id}">Vou dar este presente</button>`}
+       <div class="opts">${optsHtml(i)}</div>${n||i.aberto?"":`<button class="btn" data-id="${i.id}">Vou dar este presente</button>`}
      </div></article>`}).join("");
   document.querySelectorAll(".btn[data-id]").forEach(b=>b.onclick=()=>abrir(b.dataset.id));
 }
