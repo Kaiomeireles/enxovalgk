@@ -26,6 +26,11 @@ const ITENS = [
   {"id": "bowl-inox", "nome": "Conjunto de bowls de inox", "cat": "Cozinha", "q": "conjunto bowls inox", "img": "conjunto-bowls-de-inox-electrolux-com-tampa-plastica-3-pecas/electrolux/310119874/fffcd09c1e81a887299291ac2c890991.jpeg", "magalu": "https://www.magazineluiza.com.br/conjunto-bowls-de-inox-electrolux-com-tampa-plastica-3-pecas/p/dh8fb5ckc5/ud/tige/"},
   {"id": "sofa", "nome": "Sofá", "cat": "Casa & Eletro", "q": "sofá"},
   {"id": "guarda-roupa", "nome": "Guarda-roupa", "cat": "Quarto & Banho", "q": "guarda-roupa de quarto"},
-  {"id": "pote-hermetico", "nome": "Potes herméticos", "cat": "Cozinha", "note": "Sem bambu, por favor", "q": "conjunto potes herméticos"}
+  {"id": "pote-hermetico", "nome": "Potes herméticos", "cat": "Cozinha", "note": "Sem bambu, por favor", "q": "conjunto potes herméticos"},
+  {"id": "cortina", "nome": "Cortina", "cat": "Quarto & Banho", "q": "cortina para quarto"},
+  {"id": "travesseiro", "nome": "Travesseiros", "cat": "Quarto & Banho", "q": "kit travesseiros"},
+  {"id": "mesa-escritorio", "nome": "Mesa de escritório", "cat": "Casa & Eletro", "q": "mesa de escritório"},
+  {"id": "rack-tv", "nome": "Rack para TV", "cat": "Casa & Eletro", "q": "rack para tv"},
+  {"id": "aparador", "nome": "Aparador", "cat": "Casa & Eletro", "q": "aparador para cafeteira", "note": "Para a nossa cafeteira"}
 ];
 ITENS.find(i=>i.id==="robo").extra=[{loja:"Aspirador de mão/vertical",url:"https://www.magazineluiza.com.br/busca/aspirador+de+po+portatil+de+mao/"}];
