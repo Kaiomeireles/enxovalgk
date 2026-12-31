@@ -134,7 +134,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 
-<script src="items.js"></script>
+<script src="items.js?v=20261231"></script>
 <script>
 const CONFIG = {
   TITULO: "Nosso enxoval",
@@ -191,7 +191,7 @@ function opcoesDe(i){
   if(i.opcoes) return i.opcoes;
   const q=encodeURIComponent(i.q||i.nome);
   const o=[];
-  if(i.magalu) o.push({loja:"Magalu",url:i.magalu});
+  if(i.magalu) o.push({loja:"Magalu",url:new URL(i.magalu,"https://www.magazineluiza.com.br/").href});
   if(i.extra) o.push(...i.extra);
   o.push({loja:"Mercado Livre",url:"https://lista.mercadolivre.com.br/"+q},{loja:"Shopee",url:"https://shopee.com.br/search?keyword="+q},{loja:"Amazon",url:"https://www.amazon.com.br/s?k="+q});
   return o;
