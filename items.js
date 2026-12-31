@@ -25,6 +25,7 @@ const ITENS = [
   {"id": "petisqueira", "nome": "Petisqueira", "cat": "Mesa", "q": "petisqueira madeira", "img": "petisqueira-tripla-cristal-madeira-acacia-hauskraft-luxo-hauskfraft/mallysstore/petq024/7e27215973edaacafac13cf3576efa3d.jpeg", "magalu": "https://www.magazineluiza.com.br/petisqueira-tripla-cristal-madeira-acacia-hauskraft-luxo-hauskfraft/p/jkh3cg6f1b/ud/peti/"},
   {"id": "bowl-inox", "nome": "Conjunto de bowls de inox", "cat": "Cozinha", "q": "conjunto bowls inox", "img": "conjunto-bowls-de-inox-electrolux-com-tampa-plastica-3-pecas/electrolux/310119874/fffcd09c1e81a887299291ac2c890991.jpeg", "magalu": "https://www.magazineluiza.com.br/conjunto-bowls-de-inox-electrolux-com-tampa-plastica-3-pecas/p/dh8fb5ckc5/ud/tige/"},
   {"id": "sofa", "nome": "Sofá", "cat": "Casa & Eletro", "q": "sofá"},
-  {"id": "guarda-roupa", "nome": "Guarda-roupa", "cat": "Quarto & Banho", "q": "guarda-roupa de quarto"}
+  {"id": "guarda-roupa", "nome": "Guarda-roupa", "cat": "Quarto & Banho", "q": "guarda-roupa de quarto"},
+  {"id": "pote-hermetico", "nome": "Potes herméticos", "cat": "Cozinha", "note": "Sem bambu, por favor", "q": "conjunto potes herméticos"}
 ];
 ITENS.find(i=>i.id==="robo").extra=[{loja:"Aspirador de mão/vertical",url:"https://www.magazineluiza.com.br/busca/aspirador+de+po+portatil+de+mao/"}];
