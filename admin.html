@@ -89,14 +89,14 @@ async function buscar(code){
 function render(){
   const ids = new Set(rows.map(r=>r.item_id));
   $("#s-res").textContent = rows.length;
-  $("#s-tot").textContent = ITENS.length;
-  $("#s-fal").textContent = ITENS.filter(i=>!ids.has(i.id)).length;
+  $("#s-tot").textContent = ITENS.filter(i=>!i.aberto).length;
+  $("#s-fal").textContent = ITENS.filter(i=>!i.aberto&&!ids.has(i.id)).length;
   $("#linhas").innerHTML = rows.length ? rows.map(r=>{
     const it = nomeDe(r.item_id);
     const d = new Date(r.created_at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     return `<tr><td>${esc(it.nome)}<div class="cat">${esc(it.cat)}</div></td><td class="who">${esc(r.nome)}</td><td>${d}</td></tr>`;
   }).join("") : `<tr><td colspan="3" style="color:var(--muted)">Ninguém reservou ainda.</td></tr>`;
-  $("#faltam").innerHTML = ITENS.filter(i=>!ids.has(i.id)).map(i=>`<span>${esc(i.nome)}</span>`).join("");
+  $("#faltam").innerHTML = ITENS.filter(i=>!i.aberto&&!ids.has(i.id)).map(i=>`<span>${esc(i.nome)}</span>`).join("");
 }
 async function entrar(code, silencioso){
   try{
