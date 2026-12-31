@@ -134,7 +134,7 @@ main{max-width:1120px;margin:auto;padding:32px 24px 90px}
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 
-<script src="items.js?v=20261231c"></script>
+<script src="items.js?v=20261231d"></script>
 <script>
 const CONFIG = {
   TITULO: "Nosso enxoval",
@@ -184,6 +184,7 @@ const cats=["Todos",...new Set(ITENS.map(i=>i.cat))];
 
 function imgUrl(i,size){ return i.img ? "https://a-static.mlcdn.com.br/"+size+"/"+i.img : ""; }
 function imgTag(i){
+  if(i.foto) return `<img loading="lazy" alt="${esc(i.nome)}" src="${esc(i.foto)}">`;
   if(!i.img) return `<span class="ph">🎁</span>`;
   return `<img loading="lazy" alt="${esc(i.nome)}" src="${imgUrl(i,"600x600")}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${imgUrl(i,"350x350")}'}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'🎁'}))}">`;
 }
@@ -196,6 +197,7 @@ function opcoesDe(i){
   o.push({loja:"Mercado Livre",url:"https://lista.mercadolivre.com.br/"+q},{loja:"Shopee",url:"https://shopee.com.br/search?keyword="+q},{loja:"Amazon",url:"https://www.amazon.com.br/s?k="+q});
   return o;
 }
+const avisoGrande=i=>i.grande?`<div class="note"><b>📩 Item grande: lembre de mandar o link pro dono da casa antes de comprar.</b></div>`:"";
 const optsHtml=i=>opcoesDe(i).map(o=>`<a class="opt" target="_blank" rel="noopener" href="${esc(o.url)}">${esc(o.loja)} ↗</a>`).join("");
 
 function renderChips(){
@@ -216,6 +218,7 @@ function renderGrid(){
      <div class="body">
        <div class="cat">${esc(i.cat)}</div><h3>${esc(i.nome)}</h3>
        ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
+       ${avisoGrande(i)}
        <div class="spacer"></div>
        <div class="opts">${optsHtml(i)}</div>${n?"":`<button class="btn" data-id="${i.id}">Vou dar este presente</button>`}
      </div></article>`}).join("");
@@ -254,6 +257,7 @@ async function abrir(id){
       $("#modal").className="modal thanks";
       $("#modal").innerHTML=`<div class="thumb">${imgTag(i)}</div><h2>Obrigado, ${esc(nome.split(" ")[0])}!</h2>
         <p>Reservado para você. Agora é só comprar por um destes links:</p>
+        ${avisoGrande(i)}
         <div class="opts">${optsHtml(i)}</div><button class="btn" id="fim" style="width:100%">Fechar</button>`;
       $("#fim").onclick=fechar;
     }catch(e){$("#err").textContent="Não deu certo. Tente de novo.";$("#ok").disabled=false;$("#ok").textContent="Reservar"}
